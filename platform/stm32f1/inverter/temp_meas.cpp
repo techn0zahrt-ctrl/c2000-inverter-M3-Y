@@ -94,6 +94,12 @@ static const uint16_t OutlanderFront[] = { OUTLANDERFRONT };
 /* EPCOS B57861-S 103-F40 temp sensor */
 static const uint16_t epcosb57861[] = { EPCOSB57861 };
 
+static const uint16_t TeslaM3A[] = { TESLA_M3_NTC_A };
+
+static const uint16_t TeslaM3B[] = { TESLA_M3_NTC_B };
+
+static const uint16_t TeslaM3Hot[] = { TESLA_M3_NTC_HOT };
+
 static const TEMP_SENSOR sensors[] =
 {
    { -25, 105, 5,  TABLEN(JCurve),         NTC, JCurve     },
@@ -115,6 +121,9 @@ static const TEMP_SENSOR sensors[] =
    { -20, 190, 5,  TABLEN(Tesla10k),       PTC, Tesla10k   },
    { -40, 300, 10, TABLEN(OutlanderFront), NTC, OutlanderFront },
    { -50, 150, 10, TABLEN(epcosb57861),    NTC, epcosb57861},
+   { -40, 140, 5,  TABLEN(TeslaM3A),       PTC, TeslaM3A   },
+   { -40, 150, 5,  TABLEN(TeslaM3B),       PTC, TeslaM3B   },
+   { -40, 220, 5,  TABLEN(TeslaM3Hot),     PTC, TeslaM3Hot },
 };
 
 float TempMeas::Lookup(int digit, Sensors sensorId)

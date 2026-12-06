@@ -25,6 +25,21 @@
 
 namespace c2000 {
 
+// ---------------------------------------------------------------------------
+// OEM cross-check (read-only static RE of owned Tesla M3/Y drive-unit firmware)
+// ---------------------------------------------------------------------------
+// Confirmed against stock firmware that the M3/Y drive unit really does use the
+// STGAP1AS galvanically-isolated gate driver over an 8-bit, master, CRC-style
+// SPI (OEM SPI bit clock ~5 MHz, LSPCLK 50 MHz) with on-chip DESAT enabled --
+// consistent with the CFG1 CRC_SPI / CFG2 DESAT / CFG5 DESAT_EN|2LTO_EN set up
+// below. [C that OEM uses STGAP1AS 8-bit CRC-SPI; I exact OEM register values]
+//
+// Partition difference (not a bug, just FYI): in the OEM unit this SPI is driven
+// by a SEPARATE power-module microcontroller ("PM_PCBA", C28x @0x82000, on SPI-B),
+// not by the FOC DSP. The OEM FOC DSP sees only the gate-driver FAULT line as an
+// external EPWM trip (see pwmdriver.cpp::SetOverCurrentLimits and CONTRIB
+// REFERENCE_CPU1.md sections 0, 1 and 4). [C]
+
 /**
  * \brief STGAP1AS gate driver register set up sequence — RDU (rear drive unit)
  *
