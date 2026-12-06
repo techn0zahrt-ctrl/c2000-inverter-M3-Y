@@ -479,14 +479,21 @@ void main(void)
                     DEVICE_DELAY_US(200);
                     uint16_t raw = MotorAnalogCapture::TempMux();
                     float temp;
+                    // OEM mux map (FUN_000926c1 @0x926C1 / FUN_0008b778 @0x8B778) [C]:
+                    //   ch0 -> curve A (T4)  ch1 -> curve A (T5)  ch2 -> curve A (T5)
+                    //   ch3 -> curve B (T3)  ch4 -> curve HOT (T1) ch5 -> curve B (T2)
+                    // Which physical part each channel is (stator/IGBT/heatsink...) is [H].
+                    static const TempMeas::Sensors kOemCurve[6] = {
+                        TempMeas::TEMP_TESLA_M3_NTC_A, TempMeas::TEMP_TESLA_M3_NTC_A,
+                        TempMeas::TEMP_TESLA_M3_NTC_A, TempMeas::TEMP_TESLA_M3_NTC_B,
+                        TempMeas::TEMP_TESLA_M3_NTC_HOT, TempMeas::TEMP_TESLA_M3_NTC_B };
+                    temp = TempMeas::Lookup(raw, kOemCurve[ch]);
                     if (ch == 5)
                     {
-                        temp = TempMeas::Lookup(raw, TempMeas::TEMP_TESLA_100K);
                         tmpm = temp;
                     }
                     else
                     {
-                        temp = TempMeas::Lookup(raw, TempMeas::TEMP_TESLA_52K);
                         if (ch >= 2 && temp > tmphsMax)
                             tmphsMax = temp;
                     }
