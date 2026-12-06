@@ -219,6 +219,24 @@ void PwmDriver::EnableACHeatOutput()
 void PwmDriver::SetOverCurrentLimits(int16_t limNeg, int16_t limPos)
 {
     // TODO: Implement possibly via filtered analog compare and EPWM Trip-Zone
+    //
+    // Reference from OEM Tesla M3/Y drive-unit firmware (read-only RE, static):
+    //   The stock FOC DSP does NOT use a CMPSS comparator for over-current. [C]
+    //   Fast over-current/desat is done by the STGAP1AS gate driver (desat,
+    //   CFG2 DESAT_TH_8V/500uA) and reported to the DSP as an EXTERNAL fault,
+    //   which the phase EPWMs (OEM: EPWM5/6/7) turn into a PWM shutdown via the
+    //   Digital-Compare trip-zone, NOT the classic TZ1-6 path:
+    //     - DCALTRIPSEL/DCBLTRIPSEL: select the fault trip input (OEM: bit6 /
+    //       TRIPIN7) as DCAL/DCBL source;                                   [C set / I TRIPIN#]
+    //     - TZDCSEL: DCAEVT1 + DCBEVT on that low level (OEM value 0x822);  [I decode]
+    //     - TZCTLDCA / TZCTLDCB = 0 => force EPWMxA/B to HIGH-IMPEDANCE on
+    //       the DC event (safe three-phase shut-off);                       [C]
+    //     - arm/disarm dynamically when the inverter goes active/idle.      [C]
+    //   So a faithful port routes the gate-driver nFAULT to a TRIPIN, sets
+    //   up DCAEVT/DCBEVT -> Hi-Z, and arms it here; limNeg/limPos then only
+    //   gate the (optional) software plausibility latch, since the stock
+    //   current implausibility window is ~ +1086 A .. -1109 A. [C window / I amps]
+    //   See CONTRIB REFERENCE_CPU1.md section 1. [H] exact TRIPIN wiring needs a bench scope.
 }
 
 /**
