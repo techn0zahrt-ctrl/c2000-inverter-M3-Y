@@ -156,7 +156,12 @@ __interrupt void motor_control_adc_isr(void)
     if (udcgain > 0)
         Param::SetFloat(Param::udc, (float)MotorAnalogCapture::UdcVoltage() / udcgain);
 
-    // Update HVIL current every PWM cycle (1 count = 0.1875 mA)
+    // Update HVIL current every PWM cycle.
+    // [H] Bench-verify before changing: the OEM CAN field for ADCINA5 is
+    // code = counts12/4096 * 237.188 (8-bit field, never saturates, in ID 0x279,
+    // FUN_0009e878 @0x9E878) i.e. 0.05790 code/count. If that code is mA the
+    // scale is 0.0579 mA/count, 3.24x smaller than the 0.1875 mA/count below.
+    // Measure the loop with a series DMM and compare against hvilcur.
     Param::SetFloat(Param::hvilcur, (float)MotorAnalogCapture::HvilCurrent() * 0.1875f);
 
     // Measure the time - handles timer overflows
